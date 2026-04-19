@@ -1,0 +1,33 @@
+diff --git a/node_modules/@miaz/capacitor-websocket/android/src/main/java/xyz/miaz/capacitorwebsocket/CapacitorWebsocket.java b/node_modules/@miaz/capacitor-websocket/android/src/main/java/xyz/miaz/capacitorwebsocket/CapacitorWebsocket.java
+index 50b1a98..1911d3e 100644
+--- a/node_modules/@miaz/capacitor-websocket/android/src/main/java/xyz/miaz/capacitorwebsocket/CapacitorWebsocket.java
++++ b/node_modules/@miaz/capacitor-websocket/android/src/main/java/xyz/miaz/capacitorwebsocket/CapacitorWebsocket.java
+@@ -199,7 +199,15 @@ public class CapacitorWebsocket extends Plugin {
+             return;
+         }
+ 
+-        socket.socket.sendText(call.getString("data"));
++        String data = call.getString("data");
++        Boolean isBinary = call.getBoolean("isBinary", false);
++        
++        if (isBinary && data != null) {
++            byte[] bytes = android.util.Base64.decode(data, android.util.Base64.NO_WRAP);
++            socket.socket.sendBinary(bytes);
++        } else {
++            socket.socket.sendText(data);
++        }
+         call.resolve();
+     }
+ 
+diff --git a/node_modules/@miaz/capacitor-websocket/dist/esm/definitions.d.ts b/node_modules/@miaz/capacitor-websocket/dist/esm/definitions.d.ts
+index 7e9df23..f38684a 100644
+--- a/node_modules/@miaz/capacitor-websocket/dist/esm/definitions.d.ts
++++ b/node_modules/@miaz/capacitor-websocket/dist/esm/definitions.d.ts
+@@ -50,6 +50,7 @@ export type BuildOptions = OptionsBase & {
+ };
+ export type SendOptions = OptionsBase & {
+     data: any;
++    isBinary?: boolean;
+ };
+ export type ConnectOptions = OptionsBase;
+ export type DisconnectOptions = OptionsBase;
